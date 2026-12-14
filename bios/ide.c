@@ -1340,7 +1340,7 @@ static LONG ide_write(UBYTE cmd,UWORD ifnum,UWORD dev,ULONG sector,UWORD count,U
     return rc;
 }
 
-LONG ide_rw(WORD rw,ULONG sector,UWORD count,UBYTE *buf,WORD dev,BOOL need_byteswap)
+LONG ide_rw(UWORD rw,ULONG sector,UWORD count,UBYTE *buf,WORD dev,BOOL need_byteswap)
 {
     UBYTE *p;
     UWORD ifnum;

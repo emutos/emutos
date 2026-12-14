@@ -33,7 +33,7 @@ BOOL detect_acsi(void);
 void acsi_init(void);
 LONG acsi_ioctl(UWORD drv, UWORD ctrl, void *arg);
 LONG acsi_request_sense(WORD dev, UBYTE *buffer);
-LONG acsi_rw(WORD rw, LONG sector, WORD count, UBYTE *buf, WORD dev);
+LONG acsi_rw(UWORD rw, ULONG sector, UWORD count, UBYTE *buf, WORD dev);
 int send_command(WORD dev,ACSICMD *cmd);
 
 #endif /* CONF_WITH_ACSI */
