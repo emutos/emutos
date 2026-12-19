@@ -1087,11 +1087,11 @@ msgstr "Define ou exibe as ajustes do console:"
 
 #: cli/cmdint.c
 msgid "res for screen resolution (0,1)[ST] (0,1,2,4,7)[TT];"
-msgstr "resolução da tela (0,1)[ST] (0,1,2,4,7)[TT];"
+msgstr "res p/ resolução da tela (0,1)[ST] (0,1,2,4,7)[TT];"
 
 #: cli/cmdint.c
 msgid "delay/rate for the keyboard"
-msgstr "atraso/taxa p/ o teclado"
+msgstr "delay/rate para o teclado"
 
 #: cli/cmdint.c
 msgid "Copy <filespec> to standard output,"
@@ -1355,4 +1355,4 @@ msgstr "número errado de argumentos"
 
 #: cli/cmdutil.c
 msgid "error code %ld"
-msgstr "erro código %ld"
+msgstr "código de erro %ld"
