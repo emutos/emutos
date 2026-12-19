@@ -1,0 +1,48 @@
+EmuTOS AI policy
+
+This document sets out binding rules for the use of LLM-based (large
+language model) generative AI (artificial intelligence) in EmuTOS
+contributions. It is intentionally short. The EmuTOS project is not the
+right place to discuss the technical, legal and moral implications of AI
+use. In this document, "contribution" can refer to patches/PRs, or bug
+reports/issues.
+
+Human review
+
+Expect your contribution to be reviewed and tested by a human
+maintainer. Their job is to ensure long-term maintainability, code
+quality, and alignment to the project goals. In addition, LLMs and their
+automatically generated tests cannot replace testing on - oftentimes
+poorly documented or outright buggy - retro hardware.
+
+Imbalance
+
+LLMs tip the balance against maintainers. While an LLM-based
+contribution comes at essentially zero cost for the author, the effort
+for the maintainers remains unchanged, for the reasons explained in the
+previous paragraph. It is unacceptable to offload machine-generated
+output without review and curation by the author to a maintainer, and
+expect them to spend their time on it.
+
+Expectations for contributors
+
+The following rules apply to all contributions to EmuTOS. They do not
+supersede existing guidelines for contributions, such as the document
+"Some coding guidelines for EmuTOS" in "doc/coding.txt".
+
+-   You MUST self-review, understand and - if you find errors made by
+    the LLM - revise any contribution before sending it to the project.
+-   You MUST provide a concise summary of your contribution, written by
+    hand, to demonstrate said understanding.
+-   You MUST be prepared to explain every single line of code changed or
+    discuss a bug report in detail.
+-   You MUST interact with the maintainers as a person. It is not
+    acceptable to feed review comments or questions into an LLM and post
+    its unreviewed output as answer to the project.
+
+Acknowledgement
+
+This document has been inspired by renowned open-source projects:
+
+-   Go Contributions in the LLM Era (https://go.dev/blog/llm-era)
+-   LLVM AI Tool Use Policy (https://llvm.org/docs/AIToolPolicy.html)
