@@ -383,6 +383,10 @@ static void freetree(DND *d)
  *
  *  this is used when media change is detected on a device, in order
  *  to cause subsequent I/Os to that device for those handles to fail
+ *
+ *  to free a handle, we clear the slot in the sft[] array, and free the
+ *  memory used by the OFD for the handle.  we also free the memory used
+ *  by the OFD for the 'fat file' associated with the DMD.
  */
 static void offree(DMD *d)
 {
@@ -402,6 +406,8 @@ static void offree(DMD *d)
             }
         }
     }
+
+    xmfreblk(d->m_fatofd);
 }
 
 
