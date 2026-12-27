@@ -25,8 +25,11 @@
 #include "../bdos/bdosstub.h"
 #include "amiga.h"
 #include "string.h"
-
-#define ZONECOUNT   32      /* for memory test */
+#include "nls.h"
+#include "processor.h"
+#include "initinfo.h"
+#include "lineavars.h"
+#include "kprint.h"
 
 UBYTE meminit_flags;
 
@@ -226,126 +229,306 @@ void altram_init(void)
 
 #if CONF_WITH_MEMORY_TEST
 
+/* size of ST-RAM in bytes */
+#define phystop_size()  ((ULONG)phystop)
+
 /*
- * test one memory 'zone' (contiguous memory area)
- *
- * returns TRUE if ok, FALSE if error
+ * The memory test draws the EmuTOS logo in black and fills it from left to
+ * right as RAM is tested: green where good, red where bad.  In monochrome,
+ * untested parts are dotted, good parts solid and bad parts crossed out.
+ * Below it are the machine, the address under test and what failed.
  */
-static BOOL testzone(UBYTE *start, LONG size)
+
+#define CHUNK_SIZE      0x4000L     /* bytes tested between screen updates */
+#define MAX_REPORTS     8           /* failure lines shown */
+#define LOGO_TOP        1           /* screen row of the logo */
+#define INFO_TOP        (LOGO_TOP+LOGO_HEIGHT+1)
+#define REPORT_TOP      (INFO_TOP+5)
+
+#define CELL_WAIT       0
+#define CELL_GOOD       1
+#define CELL_BAD        2
+
+static struct {
+    ULONG total;        /* bytes to test */
+    ULONG done;         /* bytes tested */
+    WORD column;        /* next logo column to complete */
+    WORD left;          /* screen column of the logo */
+    BOOL column_bad;    /* a fault in the current logo column */
+    ULONG bad_start;    /* banks with an address line fault: all of */
+    ULONG bad_end;      /*  their memory is shown as bad            */
+    WORD faults;        /* failures found */
+} mt;
+
+/* draw one column of the logo in the given state */
+static void draw_column(WORD col, WORD state)
 {
-    ULONG *p;
-    ULONG *end = (ULONG *)(start + size);
-    ULONG n;
+    WORD row;
 
-    /* set all bits on & verify */
-    memset(start, 0xff, size);
-    if (!memtest_verify((ULONG *)start, 0xffffffffUL, size))
-        return FALSE;
-
-    /* rotate bit & verify */
-    /* note: converting the setup part to assembler gives only a slight speedup */
-    for (p = (ULONG *)start, n = 1; p < end; )
+    for (row = 0; row < LOGO_HEIGHT; row++)
     {
-        roll(n,1);
-        *p++ = n;
+        if (emutos_logo[row][col] == ' ')
+            continue;
+        cprintf("\033Y%c%c", 32 + LOGO_TOP + row, 32 + mt.left + col);
+        if (v_planes == 1)
+        {
+            if (state == CELL_GOOD)
+                cprintf("\033p \033q");
+            else
+                cprintf((state == CELL_BAD) ? "X" : ".");
+        }
+        else
+        {
+            WORD color = (state == CELL_GOOD) ? 2 : (state == CELL_BAD) ? 1 : 15;
+            cprintf("\033c%c \033c ", 32 + color);
+        }
     }
-    if (!memtest_rotate_verify((ULONG *)start, size))
-        return FALSE;
+}
 
-    /* set all bits off & verify */
-    memset(start, 0x00, size);
-    if (!memtest_verify((ULONG *)start, 0UL, size))
+/* the state to draw the current logo column in, once it is complete */
+static WORD column_state(void)
+{
+    ULONG width = mt.total / LOGO_WIDTH;
+    ULONG start = mt.column * width;
+
+    if (mt.column_bad || ((start < mt.bad_end) && (start + width > mt.bad_start)))
+        return CELL_BAD;
+
+    return CELL_GOOD;
+}
+
+/* move to a new failure line; returns FALSE when the list is full */
+static BOOL report_line(void)
+{
+    if (mt.faults++ >= MAX_REPORTS)
         return FALSE;
+    cprintf("\033Y%c%c", 32 + REPORT_TOP + mt.faults - 1, 32);
 
     return TRUE;
 }
 
-static void init_line(BOOL is_ttram)
+/*
+ * return the size of the first ST-RAM bank, or 'size' if unknown
+ */
+static ULONG bank0_size(ULONG size)
 {
-    /* disable line wrap, display title, switch to inverse video */
-    cprintf("\x1bw%cT RAM \x1bp", is_ttram ? 'T' : 'S');
-    /* save cursor posn, display 32 spaces, restore cursor posn */
-    cprintf("\x1bj%32s\x1bk", " ");
+    ULONG bank0;
+    WORD conf;
+
+    if ((cookie_mch != MCH_ST) && (cookie_mch != MCH_STE) && (cookie_mch != MCH_MSTE))
+        return size;
+
+    conf = (*(volatile UBYTE *)0xffff8001L >> 2) & 3;
+    bank0 = (conf == 0) ? 0x20000L : (conf == 1) ? 0x80000L : 0x200000L;
+
+    return (bank0 < size) ? bank0 : size;
 }
 
-static void end_line(LONG memsize)
+/* show which data lines failed, and where */
+static void report_data(ULONG *where, ULONG bits)
 {
-    char type;
+    UWORD lanes = HIWORD(bits) | LOWORD(bits);
+    ULONG address = (ULONG)where;
+    WORD i, shown;
 
-    /*
-     * we display the size as KB when under 4MB, to allow for
-     * sizes like 512K or 2.5MB
-     */
-    if (memsize < 4*1024*1024L)
-    {
-        memsize >>= 10;     /* convert to KB */
-        type = 'K';
-    }
-    else
-    {
-        memsize >>= 20;     /* convert to MB */
-        type = 'M';
-    }
+    if (!report_line())
+        return;
 
-    /* backspace, display memory size, disable inverse video */
-    cprintf("\b\b\b\b\b\b\b\b%5ld %cB\n\x1bq",memsize,type);
+    cprintf("$%06lx data", address);
+    for (i = 0, shown = 0; i < 16; i++)
+    {
+        if (!(lanes & (1U << i)))
+            continue;
+        if (shown++ == 3)
+        {
+            cprintf(" +");
+            break;
+        }
+        cprintf(" D%d", i);
+    }
+    if (address < phystop_size())
+    {
+        cprintf(" bank %d", address < bank0_size(phystop_size()) ? 0 : 1);
+        cprintf(!(lanes & 0xff00) ? " low" : !(lanes & 0x00ff) ? " high" : " both");
+    }
 }
 
 /*
- * test one type of RAM (ST RAM or TT RAM)
+ * Check the address lines of one bank of ST-RAM: an address with one line set
+ * must not reach the same cell as the base, nor as another such address
  */
-static BOOL testtype(BOOL is_ttram, LONG memsize)
+static void test_address_lines(WORD bank, ULONG base, ULONG size)
 {
-    UBYTE *testaddr, *startaddr;
-    LONG zonesize;
+    ULONG bit, other;
     WORD i;
-    BOOL ok;
+    BOOL bad;
 
-    init_line(is_ttram);
-    startaddr = is_ttram ? TTRAM_START : (UBYTE *)0L;
-    zonesize = (memsize / ZONECOUNT);
-    for (i = 0, testaddr = startaddr; i < ZONECOUNT; i++, testaddr += zonesize)
+    /*
+     * the anchor has two address bits set, so that flipping any one line never
+     * gives $0-$f, where a write would cause a bus error
+     */
+    base += 48;
+    for (i = 1, bit = 2; bit < size; i++, bit <<= 1)
     {
-        ok = TRUE;
-        /* we skip testing areas in use by the system! */
-        if (is_ttram
-         || ((testaddr >= membot) && (testaddr+zonesize <= memtop)))
-            ok = testzone(testaddr, zonesize);
-        cprintf(ok?"-":"X");
+        bad = memtest_aliased((UWORD *)base, (UWORD *)(base ^ bit));
+        for (other = 2; !bad && (other < bit); other <<= 1)
+            bad = memtest_aliased((UWORD *)(base ^ other), (UWORD *)(base ^ bit));
+        if (bad)
+        {
+            if (mt.bad_end == 0)
+                mt.bad_start = base - 48;
+            mt.bad_end = base - 48 + size;
+            if (report_line())
+                cprintf("Address line A%d fault, bank %d", i, bank);
+        }
+    }
+}
+
+/*
+ * test one contiguous area of RAM, updating the logo as it goes
+ *
+ * returns FALSE if the user aborted the test
+ */
+static BOOL test_area(ULONG start, ULONG end)
+{
+    ULONG address, next, *where, bits;
+
+    for (address = start; address < end; address = next)
+    {
+        next = address + CHUNK_SIZE;
+        if (next > end)
+            next = end;
+
+        cprintf("\033Y%c%c$%06lx", 32 + INFO_TOP + 3, 32 + mt.left + 8, address);
+
+        where = NULL;
+        bits = 0;
+        /* the first 8 bytes of address space are ROM, and can't be written */
+        memtest_range((ULONG *)(address ? address : 16),
+                      (next - (address ? address : 16)) >> 4, &bits, &where);
+        if (where)
+        {
+            report_data(where, bits);
+            mt.column_bad = TRUE;
+        }
+
+        /* show red as soon as it is known, and fill completed columns */
+        mt.done += next - address;
+        if ((mt.column < LOGO_WIDTH) && (column_state() == CELL_BAD))
+            draw_column(mt.column, CELL_BAD);
+        while ((mt.column < LOGO_WIDTH)
+            && ((mt.column + 1) * (mt.total / LOGO_WIDTH) <= mt.done))
+        {
+            draw_column(mt.column, column_state());
+            mt.column++;
+            mt.column_bad = FALSE;
+        }
+
         if (bconstat(2))    /* abort */
         {
             bconin(2);
-            cprintf("\n\x1bq"); /* new line, disable inverse video */
             return FALSE;
         }
     }
-    end_line(memsize);      /* display memory size */
 
     return TRUE;
 }
 
 /*
- * perform a simple memory test with visual feedback and the option to
- * abort.  we test ST RAM, followed by TT RAM.  within each type, we
- * test a 'zone' of memory at a time, where a zone is 1/32 of the total
- * amount and is assumed to be an even length, aligned on an even boundary.
+ * perform a memory test with visual feedback and the option to abort
  *
- * returns TRUE if OK, FALSE if aborted
+ * The contents of memory are preserved, so all of ST-RAM is tested, including
+ * the parts in use.  Processors of 68030 and above may keep MMU tables in the
+ * low part of ST-RAM, so there only the free memory is tested.  TT-RAM is
+ * tested after ST-RAM.  Failures are listed with their address and the data or
+ * address lines involved, and are left on screen until a key is pressed.
+ *
+ * returns MEMTEST_OK, MEMTEST_FAILED or MEMTEST_ABORTED
  */
-BOOL memory_test(void)
+WORD memory_test(void)
 {
-    /* handle ST RAM */
-    if (!testtype(FALSE, (LONG)phystop))
-        return FALSE;
-
-#if CONF_WITH_TTRAM
-    /* handle TT RAM */
-    if (ramtop)         /* TT RAM detected */
-        if (!testtype(TRUE, ramtop-TTRAM_START))
-            return FALSE;
+    ULONG st_start = 0, st_end = phystop_size();
+    ULONG tt_size = 0;
+    ULONG bank0;
+    WORD col, result;
+    BOOL finished;
+#if CONF_WITH_CACHE_CONTROL
+    WORD cache_state;
 #endif
 
-    return TRUE;
+    if (mcpu >= 30)
+    {
+        st_start = ((ULONG)membot + 15) & ~15UL;
+        st_end = (ULONG)memtop & ~15UL;
+    }
+#if CONF_WITH_TTRAM
+    if (ramtop)
+        tt_size = ramtop - TTRAM_START;
+#endif
+
+    bzero(&mt, sizeof(mt));
+    mt.total = (st_end - st_start) + tt_size;
+    mt.left = (v_cel_mx + 1 - LOGO_WIDTH) / 2;
+
+    cprintf("\033E\033f");      /* clear screen, hide the cursor */
+    for (col = 0; col < LOGO_WIDTH; col++)
+        draw_column(col, CELL_WAIT);
+    cprintf("\033Y%c%c%s, 680%02ld", 32 + INFO_TOP, 32 + mt.left, machine_name(), mcpu);
+    cprintf("\033Y%c%cST-RAM %ld KB", 32 + INFO_TOP + 1, 32 + mt.left, (LONG)(phystop_size() >> 10));
+    if (tt_size)
+        cprintf(", TT-RAM %ld KB", (LONG)(tt_size >> 10));
+    cprintf("\033Y%c%cTesting", 32 + INFO_TOP + 3, 32 + mt.left);
+
+#if CONF_WITH_CACHE_CONTROL
+    cache_state = get_cache();
+    set_cache(0);               /* we must read the RAM, not the cache */
+#endif
+
+    if (st_start == 0)
+    {
+        bank0 = bank0_size(st_end);
+        test_address_lines(0, 0, bank0);
+        if (st_end > bank0)
+            test_address_lines(1, bank0, st_end - bank0);
+    }
+
+    finished = test_area(st_start, st_end);
+#if CONF_WITH_TTRAM
+    if (finished && tt_size)
+        finished = test_area((ULONG)TTRAM_START, (ULONG)TTRAM_START + tt_size);
+#endif
+
+#if CONF_WITH_CACHE_CONTROL
+    set_cache(cache_state);
+#endif
+
+    if (mt.faults)
+        result = MEMTEST_FAILED;
+    else
+        result = finished ? MEMTEST_OK : MEMTEST_ABORTED;
+
+    cprintf("\033Y%c%c\033K", 32 + INFO_TOP + 3, 32 + mt.left);
+    cprintf("%s %s", _("Memory test"), (result == MEMTEST_OK) ? _("complete")
+            : (result == MEMTEST_FAILED) ? _("FAILED") : _("aborted"));
+    if ((st_start != 0) && (result == MEMTEST_OK))
+        cprintf(" (system RAM not tested)");
+
+    if (result == MEMTEST_FAILED)
+    {
+        cprintf("\033Y%c%c%s", 32 + REPORT_TOP + MAX_REPORTS + 1, 32 + mt.left, _("Press any key to continue"));
+        while (bconstat(2))
+            bconin(2);
+        bconin(2);
+    }
+    else
+    {
+        LONG end = hz_200 + CLOCKS_PER_SEC;
+        while (hz_200 < end)
+            ;
+    }
+    cprintf("\033E");
+
+    return result;
 }
 
 #endif

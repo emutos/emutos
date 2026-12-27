@@ -15,6 +15,11 @@
 #ifndef INITINFO_H
 #define INITINFO_H
 
+#define LOGO_WIDTH  34      /* must equal length of strings in EmuTOS logo */
+#define LOGO_HEIGHT 5
+
+extern const char emutos_logo[LOGO_HEIGHT][LOGO_WIDTH+1];
+
 /*==== Prototypes =========================================================*/
 
 WORD initinfo(ULONG *pshiftbits);

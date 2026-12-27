@@ -39,6 +39,16 @@
 #include "../bdos/bdosstub.h"
 #include "lineavars.h"
 
+#if FULL_INITINFO || CONF_WITH_MEMORY_TEST
+/* the EmuTOS logo: each character is a cell, digits are colours */
+const char emutos_logo[LOGO_HEIGHT][LOGO_WIDTH+1] =
+    { "11111111111 7777777777  777   7777",
+      "1                  7   7   7 7    ",
+      "1111   1 1  1   1  7   7   7  777 ",
+      "1     1 1 1 1   1  7   7   7     7",
+      "11111 1   1  111   7    777  7777 " };
+#endif
+
 /* Screen width, in characters, as signed value */
 #define SCREEN_WIDTH ((WORD)v_cel_mx + 1)
 
@@ -48,14 +58,7 @@
 #define DEL_ASCII   0x7f
 
 #define INFO_LENGTH 40      /* width of info lines (must fit in low-rez) */
-#define LOGO_LENGTH 34      /* must equal length of strings in EmuTOS logo */
 
-static const char logo[][LOGO_LENGTH+1] =
-    { "11111111111 7777777777  777   7777",
-      "1                  7   7   7 7    ",
-      "1111   1 1  1   1  7   7   7  777 ",
-      "1     1 1 1 1   1  7   7   7     7",
-      "11111 1   1  111   7    777  7777 " };
 
 /* Print n spaces */
 static void print_spaces(WORD n)
@@ -306,11 +309,11 @@ WORD initinfo(ULONG *pshiftbits)
         cprintf("\r\n");
 
     /* Centre the logo horizontally */
-    left_margin = (SCREEN_WIDTH-LOGO_LENGTH) / 2;
+    left_margin = (SCREEN_WIDTH-LOGO_WIDTH) / 2;
 
     /* Now print the EmuTOS Logo */
-    for (i = 0; i < ARRAY_SIZE(logo); i++)
-        print_art(logo[i]);
+    for (i = 0; i < ARRAY_SIZE(emutos_logo); i++)
+        print_art(emutos_logo[i]);
 
     /* adjust margins for remaining messages to allow more space for translations */
     left_margin = (SCREEN_WIDTH-INFO_LENGTH) / 2;

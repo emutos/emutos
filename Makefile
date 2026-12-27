@@ -307,7 +307,7 @@ bios_src +=  memory.S processor.S vectors.S aciavecs.S bios.c xbios.c acsi.c \
              pmmu030.c 68040_pmmu.S \
              amiga.c amiga2.S spi_vamp.c \
              lisa.c lisa2.S \
-             delay.c delayasm.S sd.c memory2.c bootparams.c scsi.c nova.c \
+             delay.c delayasm.S sd.c memory2.c memtest.S bootparams.c scsi.c nova.c \
              dsp.c dsp2.S \
              scsidriv.c
 

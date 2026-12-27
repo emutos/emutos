@@ -481,10 +481,7 @@ static void bios_init(void)
      */
     if (FIRST_BOOT)
     {
-        BOOL ok;
-        cprintf("\n%s:\n",_("Memory test"));
-        ok = memory_test();         /* simple memory test, like Atari TOS */
-        cprintf("%s %s\n",_("Memory test"),ok?_("complete"):_("aborted"));
+        memory_test();
     }
 #endif
 

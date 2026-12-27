@@ -40,9 +40,13 @@ void altram_init(void);
 #endif /* CONF_WITH_ALT_RAM */
 
 #if CONF_WITH_MEMORY_TEST
-BOOL memory_test(void);
-BOOL memtest_verify(ULONG *start, ULONG value, LONG length);    /* in memory.S */
-BOOL memtest_rotate_verify(ULONG *start, LONG length);          /* in memory.S */
+#define MEMTEST_OK          0       /* results of memory_test() */
+#define MEMTEST_FAILED      1
+#define MEMTEST_ABORTED     2
+
+WORD memory_test(void);
+void memtest_range(ULONG *start, LONG units, ULONG *bits, ULONG **where);  /* in memtest.S */
+WORD memtest_aliased(UWORD *a, UWORD *b);                                  /* in memtest.S */
 #endif
 
 /* These flags will be set up early by meminit() */
