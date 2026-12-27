@@ -1774,48 +1774,64 @@ static void draw_line16(const Line *line, WORD wrt_mode, UWORD color)
 /*
  * draw a solid line, visiting each pixel once for all the planes
  *
- * the pixels of an x-major line that share a screen word are collected
- * into one mask, so that the word is updated only once
+ * the plane words of a pixel are adjacent, so two planes are written at a
+ * time as a long.  the pixel mask is kept in both halves of a long, so that
+ * rotating the long rotates both together.  the pixels of an x-major line
+ * that share a screen word are collected into one mask.
+ *
+ * v_planes must be even
  */
 static void draw_solid_line(UWORD *addr, UWORD bit, WORD dx, WORD dy,
                             WORD yinc, WORD wrt_mode, UWORD color)
 {
     const WORD xinc = v_planes;
-    UWORD run = 0;
-    WORD eps, count;
+    const WORD pairs = v_planes >> 1;
+    ULONG value[4];             /* the colour of each pair of planes */
+    ULONG mask = ((ULONG)bit << 16) | bit;
+    ULONG run = 0;
+    WORD eps, count, i;
+
+    for (i = 0; i < pairs; i++, color >>= 2)
+    {
+        value[i] = (color & 1) ? 0xffff0000UL : 0;
+        if (color & 2)
+            value[i] |= 0x0000ffffUL;
+    }
 
 #define PLOT(m)                                                 \
     do {                                                        \
-        UWORD *p = addr;                                        \
-        UWORD c = color;                                        \
-        WORD n = xinc;                                          \
+        ULONG *p = (ULONG *)addr;                               \
+        const ULONG *v = value;                                 \
+        WORD n = pairs;                                         \
         if (wrt_mode == WM_XOR)                                 \
             do { *p++ ^= (m); } while (--n);                    \
         else                                                    \
-            do {                                                \
-                if (c & 1) *p++ |= (m); else *p++ &= ~(m);      \
-                c >>= 1;                                        \
-            } while (--n);                                      \
+            do { *p ^= (*p ^ *v++) & (m); p++; } while (--n);   \
     } while (0)
+
+/* move the mask one pixel right, noting when it enters the next word */
+/* (the compiler turns this into ror.l where the CPU has it) */
+#define NEXT_PIXEL()    mask = (mask >> 1) | (mask << 31)
+#define NEW_WORD        ((WORD)mask < 0)
 
     if (dx >= dy)
     {
         eps = -dx;
         for (count = dx; count >= 0; count--)
         {
-            run |= bit;
-            rorw1(bit);
+            run |= mask;
+            NEXT_PIXEL();
             eps += 2 * dy;
             if (eps >= 0)
             {
                 eps -= 2 * dx;
                 PLOT(run);
                 run = 0;
-                if (bit & 0x8000)
+                if (NEW_WORD)
                     addr += xinc;
                 addr += yinc;
             }
-            else if (bit & 0x8000)
+            else if (NEW_WORD)
             {
                 PLOT(run);
                 run = 0;
@@ -1830,19 +1846,21 @@ static void draw_solid_line(UWORD *addr, UWORD bit, WORD dx, WORD dy,
         eps = -dy;
         for (count = dy; count >= 0; count--)
         {
-            PLOT(bit);
+            PLOT(mask);
             addr += yinc;
             eps += 2 * dx;
             if (eps >= 0)
             {
                 eps -= 2 * dy;
-                rorw1(bit);
-                if (bit & 0x8000)
+                NEXT_PIXEL();
+                if (NEW_WORD)
                     addr += xinc;
             }
         }
     }
 #undef PLOT
+#undef NEXT_PIXEL
+#undef NEW_WORD
 }
 
 
@@ -1898,7 +1916,7 @@ static void draw_line(const Line *line, WORD wrt_mode, UWORD color)
     adr = get_start_addr(line->x1, line->y1);   /* init address counter */
     msk = 0x8000 >> (line->x1&0xf);             /* initial bit position in WORD */
 
-    if (linemask == 0xffff)
+    if ((linemask == 0xffff) && !(v_planes & 1))
     {
         /* a solid line draws nothing in reverse transparent mode */
         if (wrt_mode != WM_ERASE)
