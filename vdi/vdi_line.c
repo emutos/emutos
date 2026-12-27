@@ -1772,6 +1772,81 @@ static void draw_line16(const Line *line, WORD wrt_mode, UWORD color)
 
 
 /*
+ * draw a solid line, visiting each pixel once for all the planes
+ *
+ * the pixels of an x-major line that share a screen word are collected
+ * into one mask, so that the word is updated only once
+ */
+static void draw_solid_line(UWORD *addr, UWORD bit, WORD dx, WORD dy,
+                            WORD yinc, WORD wrt_mode, UWORD color)
+{
+    const WORD xinc = v_planes;
+    UWORD run = 0;
+    WORD eps, count;
+
+#define PLOT(m)                                                 \
+    do {                                                        \
+        UWORD *p = addr;                                        \
+        UWORD c = color;                                        \
+        WORD n = xinc;                                          \
+        if (wrt_mode == WM_XOR)                                 \
+            do { *p++ ^= (m); } while (--n);                    \
+        else                                                    \
+            do {                                                \
+                if (c & 1) *p++ |= (m); else *p++ &= ~(m);      \
+                c >>= 1;                                        \
+            } while (--n);                                      \
+    } while (0)
+
+    if (dx >= dy)
+    {
+        eps = -dx;
+        for (count = dx; count >= 0; count--)
+        {
+            run |= bit;
+            rorw1(bit);
+            eps += 2 * dy;
+            if (eps >= 0)
+            {
+                eps -= 2 * dx;
+                PLOT(run);
+                run = 0;
+                if (bit & 0x8000)
+                    addr += xinc;
+                addr += yinc;
+            }
+            else if (bit & 0x8000)
+            {
+                PLOT(run);
+                run = 0;
+                addr += xinc;
+            }
+        }
+        if (run)
+            PLOT(run);
+    }
+    else
+    {
+        eps = -dy;
+        for (count = dy; count >= 0; count--)
+        {
+            PLOT(bit);
+            addr += yinc;
+            eps += 2 * dx;
+            if (eps >= 0)
+            {
+                eps -= 2 * dy;
+                rorw1(bit);
+                if (bit & 0x8000)
+                    addr += xinc;
+            }
+        }
+    }
+#undef PLOT
+}
+
+
+/*
  * draw_line - draw a line (general purpose)
  *
  * This routine draws a line defined by the Line structure, using
@@ -1822,6 +1897,14 @@ static void draw_line(const Line *line, WORD wrt_mode, UWORD color)
 
     adr = get_start_addr(line->x1, line->y1);   /* init address counter */
     msk = 0x8000 >> (line->x1&0xf);             /* initial bit position in WORD */
+
+    if (linemask == 0xffff)
+    {
+        /* a solid line draws nothing in reverse transparent mode */
+        if (wrt_mode != WM_ERASE)
+            draw_solid_line(adr, msk, dx, dy, yinc, wrt_mode, color);
+        return;
+    }
 
     for (plane = v_planes-1; plane >= 0; plane-- ) {
         UWORD *addr;
