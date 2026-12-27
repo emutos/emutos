@@ -435,6 +435,17 @@ static BOOL test_area(ULONG start, ULONG end)
 }
 
 /*
+ * On the 68030 and later, and on ColdFire, the processor may be relying
+ * on tables in the memory that EmuTOS is using, so that part is not tested.
+ * ColdFire builds do not set mcpu.
+ */
+#ifdef __mcoldfire__
+# define PROTECT_SYSTEM_RAM     1
+#else
+# define PROTECT_SYSTEM_RAM     (mcpu >= 30)
+#endif
+
+/*
  * perform a memory test with visual feedback and the option to abort
  *
  * The contents of memory are preserved, so all of ST-RAM is tested, including
@@ -456,7 +467,7 @@ WORD memory_test(void)
     WORD cache_state;
 #endif
 
-    if (mcpu >= 30)
+    if (PROTECT_SYSTEM_RAM)
     {
         st_start = ((ULONG)membot + 15) & ~15UL;
         st_end = (ULONG)memtop & ~15UL;
@@ -473,7 +484,11 @@ WORD memory_test(void)
     cprintf("\033E\033f");      /* clear screen, hide the cursor */
     for (col = 0; col < LOGO_WIDTH; col++)
         draw_column(col, CELL_WAIT);
+#ifdef __mcoldfire__
+    cprintf("\033Y%c%c%s, ColdFire", 32 + INFO_TOP, 32 + mt.left, machine_name());
+#else
     cprintf("\033Y%c%c%s, 680%02ld", 32 + INFO_TOP, 32 + mt.left, machine_name(), mcpu);
+#endif
     cprintf("\033Y%c%cST-RAM %ld KB", 32 + INFO_TOP + 1, 32 + mt.left, (LONG)(phystop_size() >> 10));
     if (tt_size)
         cprintf(", TT-RAM %ld KB", (LONG)(tt_size >> 10));

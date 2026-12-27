@@ -123,7 +123,9 @@ _memtest_aliased:
         move.w  (a1),d4
         move.w  #0x5A5A,(a0)
         move.w  #0xA5A5,(a1)
-        cmpi.w  #0xA5A5,(a0)
+        moveq   #0,d1                   // compare as a long, as ColdFire
+        move.w  (a0),d1                 //  has no compare with memory
+        cmpi.l  #0xA5A5,d1
         jne     distinct
         moveq   #1,d0
 distinct:
