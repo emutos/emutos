@@ -264,10 +264,24 @@ static BOOL aestrap_intercepted(void)
 
 #endif /* CONF_WITH_EXTENDED_MOUSE */
 
+/*
+ * Put the VDI keyboard into sample mode, so that v_string() returns
+ * at once if no key is waiting (the VDI default is request mode)
+ */
+static void gsx_kbd_sample(void)
+{
+    intin[0] = 4;               /* string device */
+    intin[1] = 2;               /* sample mode */
+    gsx_ncode(SET_INPUT_MODE, 0, 2);
+}
+
+
+
 void gsx_init(void)
 {
     gsx_wsopen();
     gsx_start();
+    gsx_kbd_sample();
     gsx_setmb(far_bcha, far_mcha, &drwaddr);
     gsx_0code(MOUSE_STATE);
     xrat = ptsout[0];
@@ -304,6 +318,7 @@ void gsx_graphic(BOOL tographic)
         {
             contrl[5] = 2;
             gsx_0code(ESCAPE_FUNCTION);
+            gsx_kbd_sample();
             gsx_setmb(far_bcha, far_mcha, &drwaddr);
         }
         else
@@ -429,14 +444,6 @@ void gsx_mxmy(WORD *pmx, WORD *pmy)
 
 
 
-WORD gsx_kstate(void)
-{
-    gsx_0code(KEY_STATE);
-    return(intout[0]);
-}
-
-
-
 void gsx_moff(void)
 {
     if (!gl_moff)
@@ -452,23 +459,6 @@ void gsx_mon(void)
     gl_moff--;
     if (!gl_moff)
         gsx_1code(SHOW_CUR, 1);
-}
-
-
-
-WORD gsx_char(void)
-{
-    intin[0] = 4;
-    intin[1] = 2;
-    gsx_ncode(SET_INPUT_MODE, 0, 2);
-
-    intin[0] = -1;
-    intin[1] = FALSE;        /* no echo */
-    gsx_ncode(STRING_INPUT, FALSE, 2);
-    if (contrl[4])
-        return(intout[0]);
-    else
-        return(0);
 }
 
 

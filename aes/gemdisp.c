@@ -37,6 +37,7 @@
 #include "gemdosif.h"
 
 #include "asm.h"
+#include "biosbind.h"
 
 #define KEYMASK 0xffff0000L             /* for comparing data to KEYSTOP */
 #define KEYSTOP 0x2b1c0000L             /* control-backslash */
@@ -162,12 +163,18 @@ void chkkbd(void)
     if (gl_play)
         return;
 
-    kstat = gsx_kstate();
+    kstat = Kbshift(-1) & 0x000f;
     achar = 0;
 
     /* only get a key if there's room in the buffer */
     if (gl_mowner->p_cda->c_q.c_cnt < KBD_SIZE)
-        achar = gsx_char();     /* returns 0 if no key available */
+    {
+        if (Bconstat(2))
+        {
+            ULONG k = Bconin(2);
+            achar = (WORD)((k >> 8) | (k & 0xff));
+        }
+    }
 
     if (achar || (kstat != kstate))
     {
