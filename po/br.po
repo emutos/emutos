@@ -97,7 +97,7 @@ msgstr "Seleção:   ________.___"
 
 #: aes/gem_rsc.c
 msgid "Directory:"
-msgstr "Diretório:"
+msgstr "Pasta:"
 
 #: aes/gem_rsc.c desk/desk_rsc.c
 msgid "Drive:"
@@ -157,11 +157,11 @@ msgstr "[1][Não há mais espaço disponível na|aplicação para abrir documentos.|Fe
 msgid ""
 "[1][An item with this name|already exists in the|directory, or this item|is "
 "set to Read Only status.][  OK  ]"
-msgstr "[1][Um item com este nome já exis-|te neste diretório, ou está com|permissão de somente leitura.][  OK  ]"
+msgstr "[1][Um item com este nome já exis-|te nesta pasta, ou está com|permissão de somente leitura.][  OK  ]"
 
 #: aes/gem_rsc.c
 msgid "[1][The drive you specified|does not exist.][Cancel]"
-msgstr "[1][O volume especificado não existe.][Cancelar]"
+msgstr "[1][Volume especificado não existe.][Cancelar]"
 
 #: aes/gem_rsc.c
 msgid ""
@@ -179,7 +179,7 @@ msgstr "[3][Função do AES #%d não suportada.][Cancelar]"
 
 #: aes/gem_rsc.c
 msgid "[1][Not enough memory for|this directory][  OK  ]"
-msgstr "[1][Sem memória para abrir este di-|retório][  OK  ]"
+msgstr "[1][Sem memória para abrir a pasta][  OK  ]"
 
 #: aes/gem_rsc.c
 msgid "ITEM SELECTOR"
@@ -191,11 +191,11 @@ msgstr "Nome: ________.___"
 
 #: desk/desk_rsc.c
 msgid "Number of folders:         _____"
-msgstr "Número de diretórios:      _____"
+msgstr "  Número de pastas:        _____"
 
 #: desk/desk_rsc.c
 msgid "Number of files:         _____"
-msgstr "Número de arquivos:      _____"
+msgstr "Número de arquivos:        _____"
 
 #: desk/desk_rsc.c
 msgid "Skip"
@@ -231,19 +231,19 @@ msgstr "Hora:   __:__ __  "
 
 #: desk/desk_rsc.c
 msgid "Drive identifier:  _           "
-msgstr "Identificador do Volume: _     "
+msgstr "     Identificador: _           "
 
 #: desk/desk_rsc.c
 msgid "Disk label:  ________.___"
-msgstr "Rótulo:      ________.___"
+msgstr "            Rótulo: ________.___"
 
 #: desk/desk_rsc.c
 msgid "Bytes used:    __________"
-msgstr "Bytes usados:  __________"
+msgstr "      Bytes usados:   __________"
 
 #: desk/desk_rsc.c
 msgid "Bytes available:    __________"
-msgstr "Bytes disponíveis:  __________"
+msgstr " Bytes disponíveis:   __________"
 
 #: desk/desk_rsc.c
 msgid "Identifier: _:"
@@ -323,11 +323,11 @@ msgstr "  Procurar..."
 
 #: desk/desk_rsc.c
 msgid "  New folder..."
-msgstr "  Novo diretório..."
+msgstr "  Nova pasta..."
 
 #: desk/desk_rsc.c
 msgid "  Close folder"
-msgstr "  Fechar diretório"
+msgstr "  Fechar pasta"
 
 #: desk/desk_rsc.c
 msgid "  Close top window"
@@ -462,7 +462,7 @@ msgid "Version"
 msgstr "Versão"
 
 #: desk/desk_rsc.c
-msgid "Copyright  2001-"
+msgid "Copyright \275 2001-"
 msgstr "Copyright (c) 2001-"
 
 #: desk/desk_rsc.c
@@ -503,7 +503,7 @@ msgstr "Parâmetros:"
 
 #: desk/desk_rsc.c
 msgid "INSTALL DESKTOP ICON"
-msgstr "INSTALAR ÍCONE NA MESA"
+msgstr "INSTALAR ICONE NA MESA"
 
 #: desk/desk_rsc.c
 msgid "Item type:"
@@ -523,7 +523,7 @@ msgstr "Impressora"
 
 #: desk/desk_rsc.c
 msgid "Icon:"
-msgstr "Ícone:"
+msgstr "ícone:"
 
 #: desk/desk_rsc.c
 msgid "INSTALL APPLICATION"
@@ -547,7 +547,7 @@ msgstr "Tipo da aplicação:"
 
 #: desk/desk_rsc.c
 msgid "Default dir:"
-msgstr "Dir. padrão:"
+msgstr "Pasta padrão:"
 
 #: desk/desk_rsc.c
 msgid "Application"
@@ -571,7 +571,7 @@ msgstr "Arquivo"
 
 #: desk/desk_rsc.c
 msgid "NAME CONFLICT DURING COPY"
-msgstr "CONFLITO DE NOME DURANTE CÓPIA"
+msgstr "CONFLITO DE NOME DURANTE CóPIA"
 
 #: desk/desk_rsc.c
 msgid "Stop"
@@ -579,7 +579,7 @@ msgstr "Parar"
 
 #: desk/desk_rsc.c
 msgid "NEW FOLDER"
-msgstr "NOVO DIRETÓRIO"
+msgstr "NOVA PASTA"
 
 #: desk/desk_rsc.c
 msgid "SEARCH FILE"
@@ -591,7 +591,7 @@ msgstr "IMPRIMIR ARQUIVO"
 
 #: desk/desk_rsc.c
 msgid "SET PREFERENCES"
-msgstr "DEFINIR PREFERÊNCIAS"
+msgstr "DEFINIR PREFERENCIAS"
 
 #: desk/desk_rsc.c
 msgid "Confirm deletes:"
@@ -631,15 +631,15 @@ msgstr "Formato da data:"
 
 #: desk/desk_rsc.c
 msgid "MDY"
-msgstr "MDY"
+msgstr "MDA"
 
 #: desk/desk_rsc.c
 msgid "DMY"
-msgstr "DMY"
+msgstr "DMA"
 
 #: desk/desk_rsc.c
 msgid "SET FILE MASK"
-msgstr "DEFINIR MÁSCARA"
+msgstr "DEFINIR MASCARA"
 
 #: desk/desk_rsc.c
 msgid "DESKTOP CONFIGURATION"
@@ -699,11 +699,11 @@ msgstr "Compatível com ST"
 
 #: desk/desk_rsc.c
 msgid "INSTALL WINDOW ICON"
-msgstr "INSTALAR ÍCONE DE JANELA"
+msgstr "INSTALAR ICONE DE JANELA"
 
 #: desk/desk_rsc.c
 msgid "Folder"
-msgstr "Diretório"
+msgstr "Pasta"
 
 #: desk/desk_rsc.c
 msgid "File"
@@ -767,7 +767,7 @@ msgstr "INFORMAÇÕES DO ARQUIVO"
 
 #: desk/desk_rsc.c
 msgid "FOLDER INFORMATION"
-msgstr "INFORMAÇÕES DO DIRETÓRIO"
+msgstr "INFORMAÇÕES DA PASTA"
 
 #: desk/desk_rsc.c
 msgid "COPY FILE(S)"
@@ -823,7 +823,7 @@ msgstr "[2][Exibir ou imprimir o documento?][Exibir|Imprimir|Cancelar]"
 
 #: desk/desk_rsc.c
 msgid "[1][Print error!][ Retry | Cancel ]"
-msgstr "[1][Erro de impressão!][ Retentar ][ Cancelar ]"
+msgstr "[1][Erro de impressão!][Retentar][Cancelar]"
 
 #: desk/desk_rsc.c
 msgid "[1][This document type has no|associated application.][  OK  ]"
@@ -838,7 +838,7 @@ msgstr ""
 
 #: desk/desk_rsc.c
 msgid "[1][Illegal directory operation!][ Skip | Abort ]"
-msgstr "[1][Operação ilegal em diretório!][ Pular | Abortar ]"
+msgstr "[1][Operação ilegal na pasta!][ Pular | Abortar ]"
 
 #: desk/desk_rsc.c
 msgid "[1][Illegal operation!][  OK  ]"
@@ -850,19 +850,19 @@ msgstr "[2][Abortar a operação?][ Sim | Não ]"
 
 #: desk/desk_rsc.c
 msgid "[2][Do you want to delete all|the files on drive %c: ?][Yes| No ]"
-msgstr "[2][Deseja mesmo apagar todos os|arquivos em %c: ?][S im| Não ]"
+msgstr "[2][Deseja mesmo apagar todos os|arquivos em %c: ?][ Sim | Não ]"
 
 #: desk/desk_rsc.c
 msgid ""
 "[1][Sorry, the desktop cannot|install any more icons|or applications.]"
 "[  OK  ]"
-msgstr "[1][Desculpe, mas não é possível|instalar mais ícones ou aplica-|ções.][  OK  ]"
+msgstr "[1][Desculpe, mas não é possível|instalar mais ícones ou|aplicações.][  OK  ]"
 
 #: desk/desk_rsc.c
 msgid ""
 "[2][You cannot create a folder|with that name. Please retry|with a new name, "
 "or cancel.][Cancel|Retry]"
-msgstr "[2][Você não pode criar um diretório|com este nome. Tente outro nome|ou cancele.][ Cancelar | Retentar ]"
+msgstr "[2][Você não pode criar uma pasta|com este nome. Tente outro nome|ou cancele.][Cancelar|Retentar]"
 
 #: desk/desk_rsc.c
 msgid "[1][Drive %c: does not have|enough room for this|operation.][  OK  ]"
@@ -872,13 +872,13 @@ msgstr "[1][Volume %c: não tem mais espaço|disponível para|a operação.][  OK  ]"
 msgid ""
 "[3][You cannot create or|access a folder this far|down the directory path.]"
 "[  OK  ]"
-msgstr "[3][Você não pode criar ou acessar|um diretório tão longe da raiz.][  OK  ]"
+msgstr "[3][Você não pode criar ou acessar|uma pastao tão longe da raiz.][  OK  ]"
 
 #: desk/desk_rsc.c
 msgid ""
 "[3][You cannot create or access|a file or folder with that|name, because the "
 "pathname|is too long.][  OK  ]"
-msgstr "[3][Você não pode criar ou acessar|um arquivo ou diretório com este|nome pois o caminho é muito lon-|go.][  OK  ]"
+msgstr "[3][ Você não pode criar ou acessar|um arquivo ou pasta com este|nome, pois o caminho é muito|longo.][  OK  ]"
 
 #: desk/desk_rsc.c
 msgid "[1][%s is used to|permanently delete files|or folders.][  OK  ]"
@@ -889,18 +889,16 @@ msgid "[1][%s|is a printer.][  OK  ]"
 msgstr "[1][%s|é uma impressora.][  OK  ]"
 
 #: desk/desk_rsc.c
-msgid ""
-"[1][You cannot drag applications,|files or folders onto the|Desktop.][  OK  ]"
-                                           
-msgstr "[1][Você não pode arrastar aplica-|ções, arquivos ou diretórios pa-|ra a mesa.][  OK  ]"
+msgid "[1][You cannot drag applications,|files or folders onto the|Desktop.][  OK  ]"
+msgstr "[1][Você não pode arrastar aplica-|ções, arquivos ou pastas para|a mesa.][  OK  ]"
 
 #: desk/desk_rsc.c
 msgid "[2][Save Desktop?][  OK  |Cancel]"
-msgstr "[2][Salvar Mesa?][   OK   |Cancelar]"
+msgstr "[2][Salvar Mesa?][  OK  |Cancelar]"
 
 #: desk/desk_rsc.c
 msgid "[2][Do you want to remove icons|or delete files?][Icons|Files|Cancel]"
-msgstr "[2][Você deseja remover ícones ou|apagar arquivos?][Ícones|Arquivos|Cancelar]"
+msgstr "[2][Você deseja remover ícones ou|apagar arquivos?][Icones|Arquivos|Cancelar]"
 
 #: desk/desk_rsc.c
 msgid "[1][Invalid function key value.][  OK  ]"
@@ -910,7 +908,7 @@ msgstr "[1][Valor ilegal de tecla de função.][  OK  ]"
 msgid ""
 "[2][Function key already assigned.|Do you want to reassign it?][  OK  |"
 "Cancel]"
-msgstr "[2][Tecla de função já definida!|Você deseja redefinir?][   OK   |Cancelar]"
+msgstr "[2][Tecla de função já definida!|Você deseja redefinir?][  OK  |Cancelar]"
 
 #: desk/desk_rsc.c
 msgid "[3][Not enough memory to|initialise EmuDesk.|You must reboot.][  OK  ]"
@@ -934,27 +932,27 @@ msgstr "[1][Tipo de arquivo não corresponde.][  OK  ]"
 msgid ""
 "[3][Formatting error. The target|disk may be write-protected|or unusable.]"
 "[ Retry | Abort ]"
-msgstr "[3][Erro ao formatar. O volume pode|estar protegido contra escrita|ou defeituoso.][ Retentar | Abortar ]"
+msgstr "[3][Erro ao formatar. O volume pode|estar protegido contra escrita|ou defeituoso.][Retentar|Abortar]"
 
 #: desk/desk_rsc.c
 msgid "[1][This disk has %ld bytes|available to the user.][ Continue | Quit ]"
-msgstr "[1][Volume possui %ld bytes|livres para o usuário.][ Continuar | Sair ]"
+msgstr "[1][Volume possui %ld bytes|livres para o usuário.][Continuar|Sair]"
 
 #: desk/desk_rsc.c
 msgid "[1][Drive %s: does not exist.][ Cancel ]"
-msgstr "[1][Drive %s: não existe.][ Cancelar ]"
+msgstr "[1][Drive %s: não existe.][Cancelar]"
 
 #: desk/desk_rsc.c
 msgid "[1][No drive identifier.][ Retry ]"
-msgstr "[1][Sem identificador de volume.][ Retentar ]"
+msgstr "[1][Sem identificador de volume.][Retentar]"
 
 #: desk/desk_rsc.c
 msgid "[1][Cannot delete file|%s][ Skip | Retry | Abort ]"
-msgstr "[1][Não pude apagar o arquivo|%s][ Pular | Retentar | Abortar ]"
+msgstr "[1][Não pude apagar o arquivo|%s][Pular|Retentar|Abortar]"
 
 #: desk/desk_rsc.c
 msgid "[1][Cannot delete directory|%s][ Skip | Retry | Abort ]"
-msgstr "[1][Não pude apagar o diretório|%s][ Pular | Retentar | Abortar ]"
+msgstr "[1][Não pude apagar a pasta|%s][Pular|Retentar|Abortar]"
 
 #: desk/desk_rsc.c
 msgid "[1][Not enough memory.][  OK  ]"
@@ -966,27 +964,27 @@ msgstr "[1][%s não encontrado.][  OK  ]"
 
 #: desk/desk_rsc.c
 msgid "[1][Cannot open file|%s][ Skip | Retry | Abort ]"
-msgstr "[1][Impossível abrir arquivo|%s][ Pular | Retentar | Abortar ]"
+msgstr "[1][Impossível abrir arquivo|%s][Pular|Retentar|Abortar]"
 
 #: desk/desk_rsc.c
 msgid "[1][Cannot create file|%s][ Skip | Retry | Abort ]"
-msgstr "[1][Impossível criar arquivo|%s][ Pular | Retentar | Abortar ]"
+msgstr "[1][Impossível criar arquivo|%s][Pular|Retentar|Abortar]"
 
 #: desk/desk_rsc.c
 msgid "[1][Cannot read file|%s][ Skip | Abort ]"
-msgstr "[1][Impossível ler arquivo|%s][ Pular | Abortar ]"
+msgstr "[1][Impossível ler arquivo|%s][Pular|Abortar]"
 
 #: desk/desk_rsc.c
 msgid "[1][Cannot write file|%s][ Skip | Abort ]"
-msgstr "[1][Impossível escrever arquivo|%s][ Pular |Abortar]"
+msgstr "[1][Impossível escrever arquivo|%s][Pular|Abortar]"
 
 #: desk/desk_rsc.c
 msgid "[1][Rename error!][ Retry | Cancel ]"
-msgstr "[1][Erro ao renomear!][ Retentar | Cancelar ]"
+msgstr "[1][Erro ao renomear!][Retentar|Cancelar]"
 
 #: desk/desk_rsc.c
 msgid "[1][Failed to set default|directory.][  OK  ]"
-msgstr "[1][Falha em definir diretório padrão.][  OK  ]"
+msgstr "[1][Falha ao definir pasta padrão.][  OK  ]"
 
 #: desk/desk_rsc.c
 msgid "[1][Illegal .INF file format.][  OK  ]"
@@ -994,7 +992,7 @@ msgstr "[1][Formato de arquivo .INF ilegal.][  OK  ]"
 
 #: desk/desk_rsc.c
 msgid "[2][Continue to search?][  OK  |Cancel]"
-msgstr "[2][Continuar a pesquisa?][   OK   |Cancelar]"
+msgstr "[2][Continuar a pesquisa?][  OK  |Cancelar]"
 
 #: desk/desk_rsc.c
 msgid "[1][No more files.][  OK  ]"
@@ -1003,7 +1001,7 @@ msgstr "[1][Sem mais arquivos.][  OK  ]"
 #: desk/desk_rsc.c
 msgid ""
 "[2][Last key is already assigned.|Do you want to reassign it?][  OK  |Cancel]"         
-msgstr "[2][Tecla já está assinalada. Você|deseja reassinalar?][   OK   ][Cancelar]"
+msgstr "[2][Tecla já está assinalada. Você|deseja reassinalar?][  OK  ][Cancelar]"
 
 #: cli/cmdint.c
 msgid "Copy <filespec> ... to standard output"
