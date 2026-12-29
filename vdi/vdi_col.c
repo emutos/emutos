@@ -526,6 +526,7 @@ static WORD adjust_mono_values(WORD colnum,WORD *rgb)
 static void set_color(WORD colnum, WORD *rgb)
 {
     WORD r, g, b;
+    WORD rgb_copy[3];
     WORD hwreg;
 
     /* get hardware register, clamped according to number of planes */
@@ -556,12 +557,16 @@ static void set_color(WORD colnum, WORD *rgb)
 
     if (v_planes == 1)  /* special handling for monochrome screens */
     {
-        hwreg = adjust_mono_values(hwreg,rgb);  /* may update rgb[] */
+        /* adjust_mono_values may update rgb[], pass a copy */
+        rgb_copy[0] = rgb[0];
+        rgb_copy[1] = rgb[1];
+        rgb_copy[2] = rgb[2];
+        hwreg = adjust_mono_values(hwreg,rgb_copy);
         if (hwreg < 0)                          /* 'do nothing' */
             return;
-        r = rgb[0];
-        g = rgb[1];
-        b = rgb[2];
+        r = rgb_copy[0];
+        g = rgb_copy[1];
+        b = rgb_copy[2];
     }
 
 #if CONF_WITH_STE_SHIFTER
