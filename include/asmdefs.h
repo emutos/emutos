@@ -68,7 +68,7 @@
 #define ADDIWL_0_A0         .dc.l 0x06d00000        /* 68080 */
 
 /* Read-only data section */
-#ifdef ELF_TOOLCHAIN
+#ifdef __ELF__
 /* ELF objects have real support for .rodata */
 #define SECTION_RODATA .section .rodata
 #else

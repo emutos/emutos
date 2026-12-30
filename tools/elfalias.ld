@@ -10,7 +10,7 @@
  * option any later version.  See doc/license.txt for details.
  */
 
-#ifndef ELF_TOOLCHAIN
+#ifndef __ELF__
 #error This file is intended for ELF toolchain only.
 #endif
 

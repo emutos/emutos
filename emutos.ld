@@ -178,7 +178,7 @@ SECTIONS
     }
 }
 
-#ifdef ELF_TOOLCHAIN
+#ifdef __ELF__
 /* Fix leading-underscore issues */
 #include "tools/elfalias.ld"
 #endif
