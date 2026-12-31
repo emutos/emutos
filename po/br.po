@@ -139,7 +139,7 @@ msgstr "[1][O dispositivo de saída não está|recebendo dados.][Cancelar|Retentar]
 msgid ""
 "[3][An error has occurred in GEM.|Please contact the EmuTOS|Development "
 "Team.][Cancel]"
-msgstr "[3][Ocorreu um erro no GEM. Por fa-|vor, contacte o time de desen-|volvimento do EmuTOS.][Cancel]"
+msgstr "[3][Ocorreu um erro no GEM. Por fa-|vor, contacte o time de desen-|volvimento do EmuTOS.][Cancelar]"
 
 #: aes/gem_rsc.c
 msgid ""
@@ -695,7 +695,7 @@ msgstr "Baixa"
 
 #: desk/desk_rsc.c
 msgid "ST Compatible"
-msgstr "Compatível com ST"
+msgstr "Modos do ST"
 
 #: desk/desk_rsc.c
 msgid "INSTALL WINDOW ICON"
@@ -823,7 +823,7 @@ msgstr "[2][Exibir ou imprimir o documento?][Exibir|Imprimir|Cancelar]"
 
 #: desk/desk_rsc.c
 msgid "[1][Print error!][ Retry | Cancel ]"
-msgstr "[1][Erro de impressão!][Retentar][Cancelar]"
+msgstr "[1][Erro de impressão!][Retentar|Cancelar]"
 
 #: desk/desk_rsc.c
 msgid "[1][This document type has no|associated application.][  OK  ]"
@@ -1001,7 +1001,7 @@ msgstr "[1][Sem mais arquivos.][  OK  ]"
 #: desk/desk_rsc.c
 msgid ""
 "[2][Last key is already assigned.|Do you want to reassign it?][  OK  |Cancel]"         
-msgstr "[2][Tecla já está assinalada. Você|deseja reassinalar?][  OK  ][Cancelar]"
+msgstr "[2][Tecla já está assinalada. Você|deseja reassinalar?][  OK  |Cancelar]"
 
 #: cli/cmdint.c
 msgid "Copy <filespec> ... to standard output"
