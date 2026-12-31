@@ -177,7 +177,7 @@ setloop:
         move.l  d0,a0           // set = 0, way = d0
         cmpi.l  #4,d0           // flushed all the ways?
         jne     setloop
-#else
+#elif CONF_WITH_ADVANCED_CPU
         moveq   #20,d0
         cmp.l   d0,d5
         jeq     inv_020or030

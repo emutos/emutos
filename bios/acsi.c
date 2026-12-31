@@ -41,7 +41,7 @@ static void acsi_begin(void);
 static void acsi_end(void);
 static void hdc_start_dma(UWORD control);
 static void dma_send_byte(UBYTE data, UWORD control);
-static int do_acsi_rw(WORD rw, LONG sect, WORD cnt, UBYTE *buf, WORD dev);
+static int do_acsi_rw(UWORD rw, ULONG sect, UWORD cnt, UBYTE *buf, WORD dev);
 static LONG acsi_capacity(WORD dev, ULONG *info);
 static LONG acsi_testunit(WORD dev);
 static LONG acsi_inquiry(WORD dev, UBYTE *buf);
@@ -131,7 +131,7 @@ void acsi_init(void)
     }
 }
 
-LONG acsi_rw(WORD rw, LONG sector, WORD count, UBYTE *buf, WORD dev)
+LONG acsi_rw(UWORD rw, ULONG sector, UWORD count, UBYTE *buf, WORD dev)
 {
     WORD maxsecs_per_io = MAXSECS_PER_ACSI_IO;
     BOOL use_tmpbuf = FALSE;
@@ -161,7 +161,7 @@ LONG acsi_rw(WORD rw, LONG sector, WORD count, UBYTE *buf, WORD dev)
     }
 
     while(count > 0) {
-        WORD numsecs;
+        UWORD numsecs;
 
         numsecs = (count>maxsecs_per_io) ? maxsecs_per_io : count;
 
@@ -389,7 +389,7 @@ static void acsi_end(void)
  *          -2      the REQUEST SENSE failed
  *          other   the BIOS error code derived from REQUEST SENSE data
  */
-static int do_acsi_rw(WORD rw, LONG sector, WORD cnt, UBYTE *buf, WORD dev)
+static int do_acsi_rw(UWORD rw, ULONG sector, UWORD cnt, UBYTE *buf, WORD dev)
 {
     ACSICMD cmd;
     UBYTE cdb[10];  /* allow for 10-byte read/write commands */

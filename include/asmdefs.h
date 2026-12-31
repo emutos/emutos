@@ -19,6 +19,8 @@
 /* general-purpose configuration file */
 #include "config.h"
 
+#if CONF_WITH_ADVANCED_CPU
+
 /* generate constants for opcodes that are 68010 and above */
 #define MOVEW_CCR_D0        .dc.w 0x42c0            /* 68010-68060 */
 
@@ -67,8 +69,10 @@
 
 #define ADDIWL_0_A0         .dc.l 0x06d00000        /* 68080 */
 
+#endif /* CONF_WITH_ADVANCED_CPU */
+
 /* Read-only data section */
-#ifdef ELF_TOOLCHAIN
+#ifdef __ELF__
 /* ELF objects have real support for .rodata */
 #define SECTION_RODATA .section .rodata
 #else

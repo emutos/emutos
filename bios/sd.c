@@ -151,7 +151,7 @@ void sd_init(void)
 /*
  *  read/write interface
  */
-LONG sd_rw(WORD rw,LONG sector,WORD count,UBYTE *buf,WORD dev)
+LONG sd_rw(UWORD rw,ULONG sector,UWORD count,UBYTE *buf,WORD dev)
 {
 LONG ret;
 UBYTE *p = buf;

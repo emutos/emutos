@@ -1,7 +1,7 @@
 /*
  * EmuCON2 command history handling
  *
- * Copyright (C) 2013-2024 The EmuTOS development team
+ * Copyright (C) 2013-2026 The EmuTOS development team
  *
  * Authors:
  *  RFB    Roger Burrows
@@ -31,6 +31,7 @@ PRIVATE void erase_line(char *start,WORD len);
 PRIVATE LONG getfirstnondot(const char *buffer,WORD executable_only);
 PRIVATE LONG getnextfile(WORD executable_only);
 PRIVATE char *insertion_point(char *start);
+PRIVATE WORD is_first_word(char *line, char *pos);
 PRIVATE WORD next_history(char *line);
 PRIVATE WORD next_word_count(const char *line,WORD pos,WORD len);
 PRIVATE WORD previous_history(char *line);
@@ -197,6 +198,7 @@ PRIVATE WORD edit_line(char *line,WORD *pos,WORD *len,WORD scancode,WORD prevcod
 char *start, *p, *q;
 LONG rc;
 WORD n, word = 0;
+WORD remember;
 
     switch(scancode) {
     case ARROW_UP:
@@ -249,7 +251,14 @@ WORD n, word = 0;
         }
         break;
     case TAB:           /* tab completion */
-        line[*pos] = '\0';  /* terminate line so we don't see residual data */
+        /*
+         * we terminate the line at the point where the cursor is so that we don't see any
+         * subsequent characters on the line when attempting tab completion.  we remember
+         * the overwritten character in order to restore it (and thus the original line)
+         * if tab completion fails.
+         */
+        remember = line[*pos];
+        line[*pos] = '\0';
         start = start_of_current_word(line,*pos);
         if (prevcode != TAB)
             insert = insertion_point(start);    /* where we insert the names */
@@ -267,7 +276,7 @@ WORD n, word = 0;
             rc = -1L;       /* force getfirstnondot() */
         }
         if (rc < 0L)        /* no more files */
-            rc = getfirstnondot(fsfbuf,start==line);
+            rc = getfirstnondot(fsfbuf,is_first_word(line,start));
         if (rc == 0L) {
             erase_line(insert,*pos-(insert-line));
             for (q = insert, p = dta->d_fname; *p; ) {
@@ -276,7 +285,10 @@ WORD n, word = 0;
             }
             *q = '\0';
             *pos = *len = q - line;
+            remember = 0;   /* tab completion succeeded: we mustn't restore */
         }
+        if (remember)               /* tab completion failed, so     */
+            line[*pos] = remember;  /* restore overwritten character */
         break;
     default:
         return -1;      /* we didn't process this key */
@@ -377,7 +389,7 @@ PRIVATE char *start_of_current_word(char *line,WORD pos)
 {
 char *p;
 
-    for (p = line+pos; p > line; p--) {
+    for (p = line+pos; p >= line; p--) {
         if (*p == ' ')
             return p + 1;
     }
@@ -399,6 +411,21 @@ char *p, *ins = NULL;
     }
 
     return ins;
+}
+
+/*
+ *  return TRUE iff pos points to the first word in the line
+ *
+ *  check backwards from 'pos', looking for any non-space
+ *  characters; if there are any, return FALSE
+ */
+PRIVATE WORD is_first_word(char *line, char *pos)
+{
+    while(--pos >= line)
+        if (*pos != ' ')
+            return FALSE;
+
+    return TRUE;
 }
 
 /*

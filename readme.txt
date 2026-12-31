@@ -39,6 +39,7 @@ Additional information for developers (just in the source archive):
 
 doc/install.txt       - How to build EmuTOS from sources
 doc/coding.txt        - EmuTOS coding standards (never used :-) )
+doc/ai-rules.txt      - EmuTOS policy for AI/LLM-based contributions
 doc/country.txt       - An overview of i18n issues in EmuTOS
 doc/dual_kbd.txt      - An explanation of the dual keyboard layout feature
 doc/fat16.txt         - Notes on the FAT16 filesystem in EmuTOS

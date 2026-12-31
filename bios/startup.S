@@ -358,7 +358,7 @@ _realmain:
 amiga_startup_ret:
 #endif
 
-#if (!EMUTOS_LIVES_IN_RAM) && (CONF_WITH_ST_MMU)
+#if !EMUTOS_LIVES_IN_RAM && CONF_WITH_ST_MMU && CONF_WITH_ADVANCED_CPU
         // Some ST MMUs power up with an invalid memory bank configuration,
         // inhibiting any RAM access. However, EmuTOS needs at least a
         // little bit of RAM for the CPU to read the vectors of the
@@ -380,6 +380,7 @@ amiga_startup_ret:
 valid_st_mmu_config:
 #endif
 
+#if CONF_WITH_ADVANCED_CPU
         // Initialize an early stack to a valid write address.
         // We use early exceptions for 2 reasons:
         // - detect CPU type and features with illegal instructions
@@ -396,10 +397,6 @@ valid_st_mmu_config:
         // address which will become our BIOS stack after memconf.
         lea     _stktop,sp
 
-// Note: LisaEm doesn't properly implement movec/pmove illegal instructions,
-// so we just avoid them on MACHINE_LISA.
-
-#if !defined(__mcoldfire__) && !defined(MACHINE_LISA)
         // first, reset the VBR
         // it may have been modified before emutos-ram or soft reset
         move.l  #vbr_ok,16     // must be 68000 if we get illegal instrn error
@@ -415,7 +412,7 @@ vbr_ok:
         // because either this is a cold boot
         // or reset has been called just before amiga_main
 
-#if CONF_ATARI_HARDWARE
+#if CONF_ATARI_HARDWARE && CONF_WITH_ADVANCED_CPU
         // on Falcon, we need special care around the reset instruction
         move.l  #not_falcon,8  // can't be Falcon if we get bus error
 
@@ -424,7 +421,7 @@ vbr_ok:
         reset                  // reset all hardware
         tst.w   0xffff8006.w   // remaining magic
         jra     main_after_reset_instruction
-#endif /* CONF_ATARI_HARDWARE */
+#endif /* CONF_ATARI_HARDWARE && CONF_WITH_ADVANCED_CPU */
 
 not_falcon:
         // we are not on Falcon, a simple reset is enough
@@ -465,7 +462,7 @@ nodiag:
 /*
  * disable the instruction/data caches
  */
-#if !defined(__mcoldfire__) && !defined(MACHINE_LISA)
+#if CONF_WITH_ADVANCED_CPU
         move.l  #cache_done,0x10   // must be 68000 if we get illegal instrn error
         move.l  #0x00000808,d0     // clear & disable instruction/data caches on
         MOVEC_D0_CACR              //  68020-60 (even though bit usage differs!)
@@ -475,7 +472,7 @@ cache_done:
 /*
  * disable the MMU
  */
-#if !defined(__mcoldfire__) && !defined(MACHINE_LISA)
+#if CONF_WITH_ADVANCED_CPU
         move.l  #not_68030,0x2c    // PMOVE is lineF on non-68030 systems
         lea     zero,a0
         PMOVE_A0_TTR0              // first we initialise the TTRs (ACRs on a 68ec030)
