@@ -5,6 +5,7 @@ without needing to replace the system ROM.
 This is the simplest way to test EmuTOS on real hardware from a floppy.
 The drawback is less available RAM compared to ROM versions.
 
+emutosbr.st  - Brazilian Portuguese (PAL)
 emutosca.st - Catalan (PAL)
 emutoscz.st - Czech (PAL)
 emutosde.st - German (PAL)

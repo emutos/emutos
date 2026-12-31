@@ -7,6 +7,7 @@ The desktop features are comparable to Atari TOS 4.
 
 Each ROM contains a single language for display:
 
+etosfbbr.s16 - Brazilian Portuguese (PAL)
 etosfbca.s16 - Catalan (PAL)
 etosfbcz.s19 - Czech (PAL)
 etosfbde.s19 - German (PAL)
