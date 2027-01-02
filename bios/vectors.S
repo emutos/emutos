@@ -44,7 +44,9 @@
 // ==== References ===========================================================
 
         // TOS System variables
+#if CONF_WITH_ADVANCED_CPU
         .extern _longframe
+#endif
         .extern _vbclock
         .extern _frclock
         .extern _vblqueue
@@ -245,7 +247,7 @@ any_vec:
         add.l   #1, d0
         move.l  d0, _proc_enum.w
 
-#if CONF_WITH_ADVANCED_CPU && !defined(__mcoldfire__)
+#if CONF_WITH_ADVANCED_CPU
         // D0 is 1 if the exception number could not be computed
         subq    #1, d0
         bne     dump_stack
@@ -257,7 +259,7 @@ any_vec:
         andi.l  #0xfff, d0
         lsr.l   #2, d0
         move.l  d0, _proc_enum.w
-#endif /* CONF_WITH_ADVANCED_CPU && !defined(__mcoldfire__) */
+#endif
 
 dump_stack:
         // dump 16 words from the stack
@@ -1302,10 +1304,12 @@ bx_cf_nofiller:
         move.w  d0,-(a1)        // and save in save_area
         move.l  (sp)+,-(a1)     // save return address
 
+#if CONF_WITH_ADVANCED_CPU
         tst.w   _longframe.w    // Check processor type
         jeq     bx_nolongframe  // ...when we support CPU >=68000
         move.w  (sp)+,-(a1)
-#endif
+#endif // CONF_WITH_ADVANCED_CPU
+#endif // __mcoldfire__
 
 bx_nolongframe:
 #ifdef __mcoldfire__
@@ -1344,15 +1348,17 @@ bx_ret_exc:
         move.l  (a1)+,-(sp)     // return adress
         move.w  (a1)+,-(sp)     // sr
         move.w  #0x40B4,-(sp)   // store a fake Format/Vector Word
-#else
+#else // !__mcoldfire__
+#if CONF_WITH_ADVANCED_CPU
         tst.w   _longframe.w    // Check longframe again: Is CPU >= 68000?
         jeq     bx_nolong2
         move.w  (a1)+,-(sp)
+#endif // CONF_WITH_ADVANCED_CPU
 
 bx_nolong2:
         move.l  (a1)+,-(sp)
         move.w  (a1)+,-(sp)
-#endif
+#endif // __mcoldfire__
         move.l  a1, _savptr.w
 // The RTE below is shared for other purposes.
 _just_rte:

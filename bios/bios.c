@@ -180,27 +180,28 @@ static void vecs_init(void)
     /* On ColdFire, all the unsupported assembler instructions
      * will be emulated by a specific emulation layer loaded later. */
 #else
+#if CONF_WITH_ADVANCED_CPU
     if (longframe) {
         /* On 68010+, "move from sr" called from user mode causes a
          * privilege violation. This instruction must be emulated for
          * compatibility with 68000 processors. */
         VEC_PRIVLGE = int_priv;
-    } else {
+
+        /* On the 68060, instructions that were implemented in earlier
+         * processors but not in the 68060 cause this trap to be taken,
+         * for the purposes of emulation. The only instruction currently
+         * emulated is movep; fortunately this is both the simplest and
+         * commonest. */
+        VEC_UNIMPINT = int_unimpint;
+    } else
+#endif /* CONF_WITH_ADVANCED_CPU */
+    {
         /* On 68000, "move from ccr" is unsupported and causes an illegal
          * instruction exception. This instruction must be emulated for
          * compatibility with higher processors. */
         VEC_ILLEGAL = int_illegal;
     }
-#endif
-#if CONF_WITH_ADVANCED_CPU
-    /* On the 68060, instructions that were implemented in earlier
-     * processors but not in the 68060 cause this trap to be taken,
-     * for the purposes of emulation. The only instruction currently
-     * emulated is movep; fortunately this is both the simplest and
-     * commonest.
-     */
-    VEC_UNIMPINT = int_unimpint;
-#endif
+#endif /* __mcoldfire__ */
 }
 
 extern PFVOID vbl_list[8]; /* Default array for vblqueue */

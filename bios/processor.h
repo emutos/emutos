@@ -91,7 +91,9 @@ void processor_init(void);
 void instruction_cache_kludge(void *start,long size);
 extern ULONG mcpu;
 extern ULONG fputype;
+#if CONF_WITH_ADVANCED_CPU
 extern WORD longframe;
+#endif
 
 #if CONF_WITH_APOLLO_68080
 extern BOOL is_apollo_68080;

@@ -129,7 +129,9 @@
         .extern _osif
         .extern _xterm
         .extern _run
+#if CONF_WITH_ADVANCED_CPU
         .extern _longframe              // If not 0, use long stack frames
+#endif
         .extern _old_trap2
 
 //==== bdos_trap2 - trap 2 entry point =======================================
@@ -365,7 +367,7 @@ ft_cf_nofiller:
         move.w  2(sp),4(sp)     // lsw of return address of BSR
         move.w  (sp),2(sp)      // msw of return address of BSR
         addq.l  #2,sp           // discard the Format/Vector Word
-#else
+#elif CONF_WITH_ADVANCED_CPU
         tst.w   _longframe.w    // check processor type
         jeq     ft_exit
 
@@ -384,7 +386,7 @@ ft_exit:
 fix_rte:
 #ifdef __mcoldfire__
         move.w  #0x4084,-(sp)   // store a fake Format/Vector Word
-#else
+#elif CONF_WITH_ADVANCED_CPU
         tst.w   _longframe.w    // check processor type
         jeq     fr_exit
 

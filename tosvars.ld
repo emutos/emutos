@@ -102,7 +102,9 @@ _bconstat_vec   = 0x51e;        /* 8 pointers to input-status routines */
 _bconin_vec     = 0x53e;        /* 8 pointers to input routines */
 _bcostat_vec    = 0x55e;        /* 8 pointers to output-status routines */
 _bconout_vec    = 0x57e;        /* 8 pointers to output routines */
+#if CONF_WITH_ADVANCED_CPU
 _longframe      = 0x59e;        /* if not 0, then not 68000 - use long stack frames */
+#endif
 _p_cookies      = 0x5a0;        /* pointer to cookie jar */
 _ramtop         = 0x5a4;        /* top of TT-RAM, or NULL if no TT-RAM is present */
 _ramvalid       = 0x5a8;        /* if equal to RAMVALID_MAGIC, then ramtop is valid */
